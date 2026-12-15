@@ -14,4 +14,4 @@ Fonctionne hors connexion après la première ouverture.
 - Android (Chrome) : menu ⋮ > **Installer l'application**.
 
 ## Faire une mise à jour
-Remplacer les fichiers modifiés sur GitHub, puis changer `CACHE = 'grenadines-v1'` en `grenadines-v2` dans `sw.js` pour que les téléphones prennent la nouvelle version.
+Remplacer les fichiers modifiés sur GitHub, puis changer `CACHE = 'grenadines-v2'` en `grenadines-v3` dans `sw.js` pour que les téléphones prennent la nouvelle version.

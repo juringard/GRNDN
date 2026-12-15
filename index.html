@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grenadines">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Croisière Grenadines – Carte interactive</title>
+<meta name="claude:search" content="Carte illustrée interactive de la croisière du 19 décembre au 2 janvier entre Martinique, Sainte-Lucie, Saint-Vincent et les Grenadines. Dix arrêts numérotés en jaune fluo ; en touchant un arrêt on voit les dates, les trajets, les impératifs, les repas au programme et les idées à choisir. Ressemble à une carte au trésor ou une carte de croisière.">
+<style>
+:root{--bg:#FBF5E6;--card:#FFFFFF;--tx:#1B2B3A;--mu:#5F7385;--bd:#D9D2BF;--acc:#0E5A8A;--vio:#E7E2FA;--viot:#3B2F8F;--warn:#B45309;--chip:#EEF3F7;--sel:#D8F5A2;color-scheme:light dark;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A24;--card:#1A2733;--tx:#E8EEF3;--mu:#9FB1C1;--bd:#2E3F4F;--acc:#7CC4F0;--vio:#2B2752;--viot:#C9C2FF;--warn:#F5A55B;--chip:#243444;--sel:#3C5A12}}
+:root[data-theme="dark"]{--bg:#101A24;--card:#1A2733;--tx:#E8EEF3;--mu:#9FB1C1;--bd:#2E3F4F;--acc:#7CC4F0;--vio:#2B2752;--viot:#C9C2FF;--warn:#F5A55B;--chip:#243444;--sel:#3C5A12}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;background:#FBF5E6;color:var(--tx);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;-webkit-text-size-adjust:100%}
+#app{position:fixed;inset:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;align-items:center;justify-content:center;background:#FBF5E6}
+#stage{position:relative;width:100%;aspect-ratio:640/1410;max-height:100%;transition:transform .28s ease;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#stage img{display:block;width:100%;height:100%;pointer-events:none}
+#ov{position:absolute;left:0;top:0;width:100%;height:100%}
+.stop{cursor:pointer;outline:none}
+.stop .dot{fill:#ECFF00;stroke:#0A0A0A;stroke-width:3.2}
+.stop .halo{fill:#fff}
+.stop .num{font:800 27px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#000;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.stop .ring{fill:none;stroke:#ECFF00;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+.stop:focus-visible .dot,.stop.on .dot{stroke:#E4007C;stroke-width:5}
+.stop.on .halo{fill:#E4007C}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.stop .ring{animation:none;opacity:.5}}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:560px;margin:0 auto;background:var(--card);color:var(--tx);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.28);max-height:60vh;display:none;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sheet.open{display:flex}
+#sh-head{display:flex;align-items:center;gap:10px;padding:12px 12px 8px;border-bottom:1px solid var(--bd)}
+#sh-badge{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#ECFF00;color:#000;border:3px solid #0A0A0A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+#sh-title{flex:1;min-width:0}
+#sh-title b{display:block;font-size:17px}
+#sh-title span{display:block;font-size:12.5px;color:var(--mu)}
+.ib{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);background:var(--chip);color:var(--tx);font-size:18px;cursor:pointer}
+#sh-body{overflow:auto;padding:10px 14px 18px;-webkit-overflow-scrolling:touch}
+.row{display:flex;gap:8px;margin:0 0 6px;font-size:13.5px}
+.row i{font-style:normal;flex:0 0 76px;color:var(--mu)}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 0 6px;font-weight:650}
+.must{background:var(--vio);color:var(--viot);border-radius:10px;padding:8px 10px;margin:0 0 6px;font-weight:650;font-size:14px}
+.must small{font-weight:500;opacity:.85}
+.meal{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.meal .w{font-size:12px;color:var(--mu);margin-bottom:2px}
+.meal .t{font-weight:650;font-size:14.5px}
+.meal .s{font-size:13px;color:var(--mu)}
+.warn{color:var(--warn);font-size:13px;margin-top:3px}
+details{margin-top:5px;font-size:13px}
+summary{cursor:pointer;color:var(--acc);font-weight:600}
+details p{margin:4px 0 0;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.chip{border:1.5px solid var(--bd);background:var(--chip);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:#6FA300;font-weight:650}
+.dt{width:10px;height:10px;border-radius:50%;display:inline-block}
+.note{font-size:13px;color:var(--mu);margin:0 0 6px}
+#legend{max-width:520px;margin:10px auto 120px;padding:0 14px;font-size:12.5px;color:var(--mu)}
+#legend span{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
+
+:root{--mi-bg:#FFF0C2;--mi-bd:#E8C85A;--so-bg:#DCE6FF;--so-bd:#9DB6F0;--leg-bg:#DDF3EF;--leg-bd:#7CCBBE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mi-bg:#41350F;--mi-bd:#8A7425;--so-bg:#1E2A55;--so-bd:#4A5FA8;--leg-bg:#123B3A;--leg-bd:#2F7F76}}
+:root[data-theme="dark"]{--mi-bg:#41350F;--mi-bd:#8A7425;--so-bg:#1E2A55;--so-bd:#4A5FA8;--leg-bg:#123B3A;--leg-bd:#2F7F76}
+.leg{background:var(--leg-bg);border:1.5px solid var(--leg-bd);border-radius:12px;padding:10px 11px;margin:0 0 10px}
+.leg .lt{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:700}
+.leg .lr{font-size:16px;font-weight:700;margin:2px 0}
+.leg .lm{font-size:13px;color:var(--mu);margin-bottom:8px}
+.day{margin:0 0 12px}
+.dh{font-weight:700;font-size:13.5px;margin:0 0 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{border-radius:10px;padding:8px 9px;min-width:0;font-size:13.5px}
+.box.mi{background:var(--mi-bg);border:1.5px solid var(--mi-bd)}
+.box.so{background:var(--so-bg);border:1.5px solid var(--so-bd)}
+.box.ph{border:1.5px dashed var(--bd);color:var(--mu);font-size:12.5px;display:flex;align-items:center}
+.box .bt{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--mu);margin-bottom:4px}
+.it{margin:0 0 3px;overflow-wrap:anywhere}
+.it small{display:block;color:var(--mu);font-size:12px}
+.star{color:var(--viot);font-weight:800}
+.it.must b{background:var(--vio);color:var(--viot);border-radius:6px;padding:1px 6px}
+.box .chips{margin-top:2px}
+.box .chip{padding:5px 9px;font-size:13px}
+.box details{margin-top:4px;font-size:12.5px}
+.party{margin-top:6px}
+.wn{color:var(--warn);font-size:12.5px;margin:6px 0 0}
+.leg .box{margin:0}
+</style></head><body>
+<div id="app"><div id="stage"><img id="map" alt="Carte illustrée de la croisière : Martinique, Sainte-Lucie, Saint-Vincent et Grenadines" src="map.jpg"><svg id="ov" viewBox="0 0 640 1410" preserveAspectRatio="none"></svg></div></div>
+<section id="sheet" role="dialog" aria-label="Détail de l’arrêt"><div id="sh-head"><div id="sh-badge"></div><div id="sh-title"><b></b><span></span></div><button class="ib" id="prev" aria-label="Arrêt précédent">‹</button><button class="ib" id="next" aria-label="Arrêt suivant">›</button><button class="ib" id="close" aria-label="Fermer">✕</button></div><div id="sh-body"></div></section>
+<script>
+const D={"stops": [{"n": 1, "name": "Le Marin", "place": "Martinique · Cul-de-Sac du Marin", "nights": "Départ le 19 déc · retour le 2 janv", "notes": []}, {"n": 2, "name": "Les Pitons", "place": "Sainte-Lucie · mouillage entre les deux pitons", "nights": "1 nuit (19 → 20 déc)", "notes": []}, {"n": 3, "name": "Bequia", "place": "Admiralty Bay · Saint-Vincent-et-les-Grenadines", "nights": "2 nuits (20 → 22 déc)", "notes": []}, {"n": 4, "name": "Mustique", "place": "Britannia Bay · Saint-Vincent-et-les-Grenadines", "nights": "1 nuit (22 → 23 déc)", "notes": []}, {"n": 5, "name": "Union Island", "place": "Clifton · côte est", "nights": "3 nuits (23 → 26 déc)", "notes": []}, {"n": 6, "name": "Petit St Vincent", "place": "Saint-Vincent-et-les-Grenadines · sud d’Union Island", "nights": "1 nuit (26 → 27 déc)", "notes": []}, {"n": 7, "name": "Tobago Cays", "place": "Récif en fer à cheval · Saint-Vincent-et-les-Grenadines", "nights": "2 nuits (27 → 29 déc)", "notes": ["À voir autour du récif : Petit Rameau, Petit Bateau, et Petit Tabac (îlot à l’est)."]}, {"n": 8, "name": "Wallilabou", "place": "Saint-Vincent · côte sous le vent", "nights": "2 nuits (29 → 31 déc)", "notes": []}, {"n": 9, "name": "Soufrière", "place": "Sainte-Lucie · baie de Soufrière", "nights": "1 nuit (31 déc → 1er janv)", "notes": ["Dessaler la morue ce jour-là, pour le gratin du 1er janvier au soir."]}, {"n": 10, "name": "Rodney Bay", "place": "Sainte-Lucie · près de Pigeon Island", "nights": "1 nuit (1er → 2 janv)", "notes": []}], "days": [{"date": "Sam 19 déc", "ms": 1, "ss": 2, "midi": {"items": [{"t": "Poulet rôti mayo", "sub": null, "must": false}], "courses": [{"n": "Poulet rôti mayo", "t": "Poulet rôti, mayonnaise"}], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Rougaï", "sub": "saucisse", "must": false}], "courses": [{"n": "Rougaï", "t": "Saucisses, tomates, oignons, ail, gingembre, curcuma, thym, piment, riz"}], "warn": null, "choice": null, "party": false}}, {"date": "Dim 20 déc", "ms": 2, "ss": 3, "midi": {"items": [{"t": "Chips", "sub": null, "must": false}, {"t": "Wrap", "sub": null, "must": false}, {"t": "Snacking restes", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Poulet curry vert", "sub": null, "must": false}], "courses": [{"n": "Poulet curry vert", "t": "Blancs ou aiguillettes de poulet, pâte de curry vert, lait de coco, riz, citrons verts, coriandre ou basilic, oignons, ail, gingembre"}], "warn": null, "choice": null, "party": false}}, {"date": "Lun 21 déc", "ms": 3, "ss": 3, "midi": {"items": [{"t": "Friendship Bay", "sub": null, "must": true}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Snacking libre", "sub": null, "must": false}, {"t": "Lentilles créoles", "sub": null, "must": false}, {"t": "Concombre feta", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}}, {"date": "Mar 22 déc", "ms": 3, "ss": 4, "midi": {"items": [{"t": "BBQ côte de bœuf", "sub": "garder des restes", "must": false}], "courses": [{"n": "BBQ côte de bœuf", "t": "Côte de bœuf (prévoir plus pour les restes), sel, poivre, huile, ail, romarin ou thym, charbon ou gaz, allumettes, beurre, accompagnement"}], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Apéro gourmand", "sub": null, "must": false}, {"t": "Fajitas", "sub": null, "must": false}], "courses": [{"n": "Fajitas", "t": "Tortillas, poulet ou bœuf, poivrons, oignons, fromage râpé, crème, salsa, avocats, citrons verts"}], "warn": null, "choice": null, "party": false}}, {"date": "Mer 23 déc", "ms": 4, "ss": 5, "midi": {"items": [{"t": "Sparrow", "sub": "à Union Island", "must": true}], "courses": [], "warn": "Sparrow est à Union (≈ 25 NM depuis Mustique) : départ tôt ?", "choice": null, "party": false}, "soir": {"items": [{"t": "Snacking libre", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}}, {"date": "Jeu 24 déc", "ms": 5, "ss": 5, "midi": {"items": [{"t": "Tartare de bœuf thaï au couteau", "sub": "avec salade", "must": false}], "courses": [{"n": "Tartare de bœuf", "t": "Restes de la côte de bœuf (pas d’achat de viande) : échalotes, câpres, cornichons, citrons verts, piment, coriandre ou ciboulette, huile d’olive, moutarde, salade ou avocats"}], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Frigate Beach", "sub": null, "must": true}], "courses": [], "warn": null, "choice": null, "party": false}}, {"date": "Ven 25 déc", "ms": 5, "ss": 5, "midi": {"items": [{"t": "Petit-déj gourmand de Noël", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Menu de Noël", "sub": "à définir · jambon de Noël ?", "must": false}], "courses": [{"n": "Jambon de Noël (si retenu)", "t": "Jambon entier, moutarde, miel, pain, cornichons, accompagnement (salade, gratin)"}], "warn": null, "choice": null, "party": false}}, {"date": "Sam 26 déc", "ms": 5, "ss": 6, "midi": {"items": [{"t": "Snacking libre", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Lasagne n°1", "sub": null, "must": false}], "courses": [{"n": "Lasagne n°1", "t": "Bœuf haché, oignons, ail, poivrons, piment, thym, tomates concassées, concentré de tomate, plaques de lasagne, béchamel (lait, beurre, farine), fromage à fondre"}], "warn": null, "choice": null, "party": false}}, {"date": "Dim 27 déc", "ms": 6, "ss": 7, "midi": {"items": [], "courses": [], "warn": null, "choice": ["Lentilles aux agrumes, marlin fumé", "Ceviche chadèque"], "party": false}, "soir": {"items": [{"t": "Tartiflette aux 3 fromages", "sub": null, "must": false}], "courses": [{"n": "Tartiflette", "t": "Pommes de terre, lardons, oignons, crème fraîche, vin blanc, reblochon ou équivalent, 2 autres fromages à fondre, ail"}], "warn": null, "choice": null, "party": false}}, {"date": "Lun 28 déc", "ms": 7, "ss": 7, "midi": {"items": [{"t": "Snacking libre", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Lobster", "sub": "« Juliett&Romeo »", "must": true}], "courses": [{"n": "Lobster (langouste)", "t": "Langoustes (à acheter sur place), citrons verts, beurre, ail, persil"}], "warn": null, "choice": null, "party": false}}, {"date": "Mar 29 déc", "ms": 7, "ss": 8, "midi": {"items": [{"t": "Pâtes au marlin", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Ragoût de porc vanille", "sub": null, "must": false}], "courses": [{"n": "Ragoût de porc vanille", "t": "Porc, oignons, carottes, ail, thym, laurier, concentré de tomate, vin blanc, bouillon, pommes de terre ou riz, vanille"}], "warn": null, "choice": null, "party": false}}, {"date": "Mer 30 déc", "ms": 8, "ss": 8, "midi": {"items": [{"t": "Pique-nique", "sub": null, "must": true}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Lasagne n°2", "sub": null, "must": false}], "courses": [{"n": "Lasagne n°2", "t": "Saumon frais, épinards, ricotta, plaques de lasagne, béchamel (lait, beurre, farine), ail, parmesan ou fromage râpé"}], "warn": null, "choice": null, "party": false}}, {"date": "Jeu 31 déc", "ms": 8, "ss": 9, "midi": {"items": [{"t": "Snacking libre", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Nouvel An", "sub": "à définir", "must": false}], "courses": [], "warn": null, "choice": null, "party": false}}, {"date": "Ven 1er janv", "ms": 9, "ss": 10, "midi": {"items": [{"t": "Déj gourmand", "sub": null, "must": false}, {"t": "Snacking libre d’anniversaire", "sub": null, "must": false}], "courses": [], "warn": null, "choice": null, "party": true}, "soir": {"items": [{"t": "Gratin de morue façon brandade", "sub": null, "must": false}, {"t": "🎂 Gâteau de Charlie", "sub": null, "must": false}], "courses": [{"n": "Gratin de morue", "t": "Morue salée, pommes de terre, ail, lait, crème fraîche, huile d’olive, persil, fromage râpé ou chapelure, poivre"}], "warn": null, "choice": null, "party": false}}, {"date": "Sam 2 janv", "ms": 10, "ss": 1, "midi": {"items": [{"t": "Fond de frigo !", "sub": null, "must": false}], "courses": [{"n": "Fond de frigo (risotto)", "t": "Riz à risotto, bouillon, oignon, ail, vin blanc, parmesan, beurre, + ce qui reste (légumes, lardons, restes de jambon)"}], "warn": null, "choice": null, "party": false}, "soir": {"items": [{"t": "Arrivée au Marin", "sub": "fin de la croisière", "must": false}], "courses": [], "warn": null, "choice": null, "party": false}}], "legs": [{"n": 1, "date": "Sam 19 déc", "frm": "Le Marin", "to": "Les Pitons", "nm": 40}, {"n": 2, "date": "Dim 20 déc", "frm": "Les Pitons", "to": "Bequia", "nm": 55}, {"n": 3, "date": "Mar 22 déc", "frm": "Bequia", "to": "Mustique", "nm": 8}, {"n": 4, "date": "Mer 23 déc", "frm": "Mustique", "to": "Union Island", "nm": 25}, {"n": 5, "date": "Sam 26 déc", "frm": "Union Island", "to": "Petit St Vincent", "nm": 4}, {"n": 6, "date": "Dim 27 déc", "frm": "Petit St Vincent", "to": "Tobago Cays", "nm": 6}, {"n": 7, "date": "Mar 29 déc", "frm": "Tobago Cays", "to": "Wallilabou", "nm": 40}, {"n": 8, "date": "Jeu 31 déc", "frm": "Wallilabou", "to": "Soufrière", "nm": 40}, {"n": 9, "date": "Ven 1er janv", "frm": "Soufrière", "to": "Rodney Bay", "nm": 17}, {"n": 10, "date": "Sam 2 janv", "frm": "Rodney Bay", "to": "Le Marin", "nm": 22}]};
+const POS={"1": [420, 255], "2": [347, 592], "3": [316, 975], "4": [356, 1062], "5": [306, 1272], "6": [338, 1341], "7": [368, 1192], "8": [300, 838], "9": [306, 560], "10": [384, 428]};
+const STOPS=D.stops,DAYS=D.days,LEGS=D.legs;
+let chosen={};
+try{chosen=JSON.parse(localStorage.getItem('grenadines-choix')||'{}')||{}}catch(e){chosen={}}
+function save(){try{localStorage.setItem('grenadines-choix',JSON.stringify(chosen))}catch(e){}}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ov=document.getElementById('ov'),app=document.getElementById('app'),stage=document.getElementById('stage'),sheet=document.getElementById('sheet');
+let cur=0;const NS='http://www.w3.org/2000/svg';
+STOPS.forEach(s=>{
+  const [x,y]=POS[s.n];
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','stop');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','Arrêt '+s.n+' : '+s.name);g.dataset.n=s.n;
+  g.innerHTML='<circle class="ring" cx="'+x+'" cy="'+y+'" r="24"/><circle class="hit" cx="'+x+'" cy="'+y+'" r="34" fill="transparent"/><circle class="halo" cx="'+x+'" cy="'+y+'" r="26"/><circle class="dot" cx="'+x+'" cy="'+y+'" r="22"/><text class="num" x="'+x+'" y="'+(y+1)+'">'+s.n+'</text>';
+  g.addEventListener('click',()=>openStop(s.n,true));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openStop(s.n,true)}});
+  ov.appendChild(g);
+});
+const stopName=n=>STOPS[n-1].name;
+function dur(nm){const m=Math.round(nm/6*60);const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+String(r).padStart(2,'0'):'')):(r+' min')}
+const PARTY='<svg viewBox="0 0 150 70" width="100%" style="max-width:170px;display:block" role="img" aria-label="Gâteau, bougies et cadeaux"><rect x="6" y="44" width="26" height="22" rx="2" fill="#E4007C"/><rect x="17" y="44" width="4" height="22" fill="#FFE066"/><path d="M19 44 q-8 -10 -12 -2 q6 4 12 2 q6 2 12 -2 q-4 -8 -12 2z" fill="#FFE066"/><rect x="34" y="54" width="16" height="12" rx="2" fill="#3FA7F0"/><rect x="40" y="54" width="4" height="12" fill="#fff"/><rect x="58" y="46" width="56" height="20" rx="3" fill="#F7A8CB"/><rect x="68" y="32" width="36" height="15" rx="3" fill="#FFF4D6"/><path d="M68 36 q4 6 8 0 q4 6 8 0 q4 6 8 0 q4 6 8 0 v-4 h-32z" fill="#FFFFFF"/><path d="M58 50 q5 7 9 0 q5 7 9 0 q5 7 9 0 q5 7 9 0 q5 7 9 0 q4 6 7 0 v-4 h-56z" fill="#FFFFFF"/><rect x="74" y="20" width="3" height="12" fill="#3FA7F0"/><rect x="85" y="18" width="3" height="14" fill="#7ED321"/><rect x="96" y="20" width="3" height="12" fill="#FF9F1C"/><ellipse cx="75.5" cy="16" rx="2.6" ry="4.2" fill="#FFB000"/><ellipse cx="86.5" cy="14" rx="2.6" ry="4.2" fill="#FFB000"/><ellipse cx="97.5" cy="16" rx="2.6" ry="4.2" fill="#FFB000"/><ellipse cx="131" cy="26" rx="10" ry="13" fill="#A855F7"/><path d="M131 39 q-4 12 2 26" stroke="#777" stroke-width="1.2" fill="none"/><ellipse cx="112" cy="14" rx="7" ry="9" fill="#FF4F9A"/><path d="M112 23 q3 8 -2 16" stroke="#777" stroke-width="1.2" fill="none"/><circle cx="50" cy="14" r="2.2" fill="#FF4F9A"/><circle cx="58" cy="26" r="2" fill="#3FA7F0"/><circle cx="40" cy="30" r="2" fill="#FFB000"/><rect x="28" y="16" width="4" height="2.5" fill="#7ED321" transform="rotate(30 30 17)"/><rect x="120" y="48" width="4" height="2.5" fill="#FF4F9A" transform="rotate(-25 122 49)"/><rect x="140" y="56" width="4" height="2.5" fill="#3FA7F0" transform="rotate(40 142 57)"/></svg>';
+function mealHtml(m,key,slot,label){
+  let h='<div class="box '+(slot==='midi'?'mi':'so')+'"><div class="bt">'+(slot==='midi'?'☀ ':'☾ ')+label+(m.party?' · 🎂':'')+'</div>';
+  (m.items||[]).forEach(i=>{h+='<div class="it'+(i.must?' must':'')+'">'+(i.must?'<b>★ '+esc(i.t)+'</b>':'<b>'+esc(i.t)+'</b>')+(i.sub?'<small>'+esc(i.sub)+'</small>':'')+'</div>'});
+  if(m.choice){h+='<div class="chips">'+m.choice.map(o=>{const id=key+'|'+slot+'|'+o;return '<button class="chip" aria-pressed="'+(chosen[id]?'true':'false')+'" data-id="'+esc(id)+'">'+esc(o)+'</button>'}).join('')+'</div><small style="color:var(--mu);font-size:12px">à choisir</small>'}
+  if(m.warn)h+='<div class="wn">⚠ '+esc(m.warn)+'</div>';
+  if(m.party)h+='<div class="party">'+PARTY+'</div>';
+  return h+'</div>';
+}
+function legCard(leg,title,withMidi){
+  const day=DAYS.find(d=>d.date===leg.date);
+  const km=Math.round(leg.nm*1.852);
+  let h='<div class="leg"><div class="lt">⛵ '+title+' · trajet '+leg.n+'</div><div class="lr">'+esc(leg.frm)+' → '+esc(leg.to)+'</div><div class="lm">'+esc(leg.date)+' · ≈ '+leg.nm+' NM (≈ '+km+' km) · ≈ '+dur(leg.nm)+' à 6 nœuds</div>';
+  if(withMidi&&day)h+=mealHtml(day.midi,day.date,'midi','Midi · en navigation');
+  return h+'</div>';
+}
+function render(s){
+  const n=s.n,inLeg=LEGS[(n+8)%10],outLeg=LEGS[n-1];
+  const days=()=>DAYS.filter(d=>d.ss===n).map(d=>{
+    const sailing=d.ms!==d.ss;
+    return '<div class="day"><div class="dh">'+esc(d.date)+'</div><div class="grid">'+(sailing?'<div class="box ph">☀ Midi · en navigation, voir le trajet</div>':mealHtml(d.midi,d.date,'midi','Midi'))+mealHtml(d.soir,d.date,'soir','Soir')+'</div></div>';
+  }).join('');
+  const notes=s.notes.length?'<div class="sec">Remarques</div>'+s.notes.map(x=>'<p class="note">'+esc(x)+'</p>').join(''):'';
+  const sej='<div class="row"><i>Séjour</i><span>'+esc(s.nights)+'</span></div>';
+  if(n===1){
+    return legCard(outLeg,'Départ de la croisière',true)+sej+notes+'<div class="sec">Retour</div>'+legCard(inLeg,'Retour, fin de croisière',true)+days();
+  }
+  return legCard(inLeg,'Trajet qui amène ici',true)+sej+days()+notes+'<div class="sec">Pour la suite</div>'+legCard(outLeg,'Trajet suivant',true);
+}
+function openStop(n,scroll){
+  cur=n;const s=STOPS[n-1];
+  document.querySelectorAll('.stop').forEach(g=>g.classList.toggle('on',+g.dataset.n===n));
+  document.getElementById('sh-badge').textContent=n;
+  document.querySelector('#sh-title b').textContent=s.name;
+  document.querySelector('#sh-title span').textContent=s.place;
+  const body=document.getElementById('sh-body');body.innerHTML=render(s);body.scrollTop=0;
+  body.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const id=c.dataset.id;if(chosen[id])delete chosen[id];else chosen[id]=1;body.querySelectorAll('.chip').forEach(x=>{if(x.dataset.id===id)x.setAttribute('aria-pressed',chosen[id]?'true':'false')});save()}));
+  sheet.classList.add('open');
+  pan(n);
+}
+let shift=0;
+function fit(){
+  const cs=getComputedStyle(app);
+  const w=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const h=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const sc=Math.min(w/640,h/1410);
+  stage.style.width=(640*sc)+'px';stage.style.height=(1410*sc)+'px';stage.style.maxHeight='none';
+}
+function pan(n){
+  const vh=window.innerHeight,r=stage.getBoundingClientRect();
+  const base=r.top-shift,mk=base+(POS[n][1]/1410)*r.height,vis=vh-sheet.offsetHeight;
+  shift=(mk>vis-48)?(vis/2-mk):0;
+  stage.style.transform='translateY('+shift+'px)';
+}
+window.addEventListener('resize',()=>{shift=0;stage.style.transform='';fit();if(cur&&sheet.classList.contains('open'))pan(cur)});
+fit();
+document.getElementById('close').addEventListener('click',()=>{sheet.classList.remove('open');document.querySelectorAll('.stop').forEach(g=>g.classList.remove('on'));shift=0;stage.style.transform='';});
+document.getElementById('prev').addEventListener('click',()=>openStop(cur>1?cur-1:STOPS.length,true));
+document.getElementById('next').addEventListener('click',()=>openStop(cur<STOPS.length?cur+1:1,true));
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+</script></body></html>
